@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quant Daily Progress Tracker</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+        body{background:#f5f7fa;padding:20px;}
+        .container{max-width:1400px;margin:0 auto;}
+        h1{text-align:center;color:#222;margin-bottom:25px;}
+        .calendar-wrap{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px #e0e5ec;margin-bottom:20px;}
+        .calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
+        .calendar-head button{border:none;background:#407bff;color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;}
+        .days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
+        .day-item{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;cursor:pointer;border:1px solid #eee;min-height:70px;position:relative;}
+        .day-item:hover{transform:scale(1.02);}
+        .day-item.active{border:2px solid #407bff;background:#f8faff;}
+        .day-num{position:absolute;top:4px;left:6px;font-size:13px;color:#666;}
+        .time-ring{width:38px;height:38px;margin-left:6px;}
+        .eff-bar-group{display:flex;align-items:flex-end;height:42px;gap:3px;margin-right:6px;}
+        .eff-bar{width:6px;border-radius:2px;}
+        .legend{display:flex;gap:18px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+        .legend-item{display:flex;align-items:center;gap:5px;font-size:13px;}
+        .leg-color{width:12px;height:12px;border-radius:2px;}
+        .math-col{background:#ff6b6b;}
+        .fin-col{background:#ffd166;}
+        .code-col{background:#06d6a0;}
+        .other-col{background:#7367f0;}
+        .info-date{margin:15px 0;font-size:15px;color:#333;}
+        .score-input-row{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:15px;}
+        .score-input-item label{display:block;font-size:13px;margin-bottom:4px;color:#444;}
+        .score-input-item input{width:100%;padding:5px;border:1px solid #ddd;border-radius:5px;}
+        .content-board{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:20px;}
+        .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px #e0e5ec;}
+        .card h2{padding-bottom:10px;margin-bottom:15px;border-bottom:2px solid #407bff;color:#2c3e50;font-size:18px;}
+        textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;resize:none;font-size:14px;line-height:1.6;margin-bottom:10px;}
+        .main-content{height:140px;}
+        .reflection{height:80px;}
+        .btn-save{margin-top:20px;text-align:center;}
+        button{padding:8px 22px;border:none;border-radius:6px;cursor:pointer;background:#407bff;color:white;font-size:14px;}
+        button:hover{background:#2962d8;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quant Daily Progress Tracker</h1>
+
+        <div class="calendar-wrap">
+            <div class="calendar-head">
+                <button onclick="prevMonth()">Prev Month</button>
+                <h3 id="monthTitle"></h3>
+                <button onclick="nextMonth()">Next Month</button>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><span class="leg-color math-col"></span>Mathematics</div>
+                <div class="legend-item"><span class="leg-color fin-col"></span>Finance</div>
+                <div class="legend-item"><span class="leg-color code-col"></span>Programming</div>
+                <div class="legend-item"><span class="leg-color other-col"></span>Others</div>
+                <div class="legend-item">⭕ Ring Thickness = Total Study Time</div>
+                <div class="legend-item">▌ Bar Height = Efficiency Score</div>
+            </div>
+            <div class="days-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="info-date">Selected Date: <span id="showDate"></span></div>
+
+        <div class="score-input-row">
+            <div class="score-input-item">
+                <label>Math Time(h)</label>
+                <input type="number" id="mathTime" min="0" max="24" step="0.5">
+            </div>
+            <div class="score-input-item">
+                <label>Finance Time(h)</label>
+                <input type="number" id="financeTime" min="0" max="24" step="0.5">
+            </div>
+            <div class="score-input-item">
+                <label>Programming Time(h)</label>
+                <input type="number" id="codeTime" min="0" max="24" step="0.5">
+            </div>
+            <div class="score-input-item">
+                <label>Others Time(h)</label>
+                <input type="number" id="otherTime" min="0" max="24" step="0.5">
+            </div>
+        </div>
+        <div class="score-input-row">
+            <div class="score-input-item">
+                <label>Math Efficiency(0-10)</label>
+                <input type="number" id="mathEff" min="0" max="10" step="1">
+            </div>
+            <div class="score-input-item">
+                <label>Finance Efficiency(0-10)</label>
+                <input type="number" id="financeEff" min="0" max="10" step="1">
+            </div>
+            <div class="score-input-item">
+                <label>Programming Efficiency(0-10)</label>
+                <input type="number" id="codeEff" min="0" max="10" step="1">
+            </div>
+            <div class="score-input-item">
+                <label>Others Efficiency(0-10)</label>
+                <input type="number" id="otherEff" min="0" max="10" step="1">
+            </div>
+        </div>
+
+        <div class="content-board">
+            <div class="card">
+                <h2>📐 Mathematics</h2>
+                <textarea id="mathContent" class="main-content" placeholder="Daily learning content..."></textarea>
+                <textarea id="mathReflect" class="reflection" placeholder="Self reflection & improvement..."></textarea>
+            </div>
+            <div class="card">
+                <h2>💰 Finance</h2>
+                <textarea id="financeContent" class="main-content" placeholder="Daily learning content..."></textarea>
+                <textarea id="financeReflect" class="reflection" placeholder="Self reflection & improvement..."></textarea>
+            </div>
+            <div class="card">
+                <h2>💻 Programming</h2>
+                <textarea id="codeContent" class="main-content" placeholder="Daily learning content..."></textarea>
+                <textarea id="codeReflect" class="reflection" placeholder="Self reflection & improvement..."></textarea>
+            </div>
+            <div class="card">
+                <h2>📚 Others</h2>
+                <textarea id="otherContent" class="main-content" placeholder="Daily learning content..."></textarea>
+                <textarea id="otherReflect" class="reflection" placeholder="Self reflection & improvement..."></textarea>
+            </div>
+        </div>
+
+        <div class="btn-save">
+            <button onclick="saveDailyData()">Save Daily Record</button>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        let selectDay = currentDate.getDate();
+
+        const colorHex = ['#ff6b6b','#ffd166','#06d6a0','#7367f0'];
+        const timeIds = ['mathTime','financeTime','codeTime','otherTime'];
+        const effIds = ['mathEff','financeEff','codeEff','otherEff'];
+        const contentIds = ['mathContent','financeContent','codeContent','otherContent'];
+        const reflectIds = ['mathReflect','financeReflect','codeReflect','otherReflect'];
+
+        window.onload = function(){
+            renderCalendar();
+            loadDayData();
+        }
+
+        function getTimeRingSvg(timeList){
+            const times = timeList.map(v=>Number(v)||0);
+            const totalTime = times.reduce((a,b)=>a+b,0);
+            const maxTotal = 12;
+            const baseStroke = 2;
+            let strokeWidth = baseStroke;
+            if(totalTime > 0){
+                strokeWidth = Math.min(8, baseStroke + totalTime / maxTotal * 6);
+            }
+            const cx=19, cy=19, r=15;
+            let startAngle = 0;
+            let paths = [];
+            times.forEach((val,idx)=>{
+                if(val <= 0) return;
+                const ratio = val / totalTime;
+                const endAngle = startAngle + ratio * 360;
+                const sRad = startAngle * Math.PI / 180;
+                const eRad = endAngle * Math.PI / 180;
+                const x1 = cx + r * Math.cos(sRad);
+                const y1 = cy + r * Math.sin(sRad);
+                const x2 = cx + r * Math.cos(eRad);
+                const y2 = cy + r * Math.sin(eRad);
+                const large = ratio > 0.5 ? 1 : 0;
+                paths.push(`<path d="M${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2}" stroke="${colorHex[idx]}" stroke-width="${strokeWidth}" fill="none" stroke-linecap="round"/>`);
+                startAngle = endAngle;
+            });
+            return `<svg width="38" height="38">${paths.join('')}</svg>`;
+        }
+
+        function renderCalendar(){
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            document.getElementById('monthTitle').innerText = `${currentYear} - ${currentMonth+1}`;
+            document.getElementById('showDate').innerText = `${currentYear}/${currentMonth+1}/${selectDay}`;
+            const allData = JSON.parse(localStorage.getItem('quantDailyLog')) || {};
+            const firstDay = new Date(currentYear,currentMonth,1).getDay();
+            const totalDays = new Date(currentYear,currentMonth+1,0).getDate();
+
+            for(let i=0;i<firstDay;i++){
+                let empty = document.createElement('div');
+                empty.className = 'day-item';
+                grid.appendChild(empty);
+            }
+
+            for(let d=1;d<=totalDays;d++){
+                let dayDom = document.createElement('div');
+                dayDom.className = 'day-item';
+                if(d === selectDay) dayDom.classList.add('active');
+                const dateKey = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const dayData = allData[dateKey] || {};
+
+                let dayNum = document.createElement('div');
+                dayNum.className = 'day-num';
+                dayNum.innerText = d;
+                dayDom.appendChild(dayNum);
+
+                let timeArr = timeIds.map(id=>dayData[id]);
+                let ringWrap = document.createElement('div');
+                ringWrap.className = 'time-ring';
+                ringWrap.innerHTML = getTimeRingSvg(timeArr);
+                dayDom.appendChild(ringWrap);
+
+                let barWrap = document.createElement('div');
+                barWrap.className = 'eff-bar-group';
+                effIds.forEach((id,idx)=>{
+                    let score = Number(dayData[id])||0;
+                    let bar = document.createElement('div');
+                    bar.style.height = `${score * 4}px`;
+                    bar.style.backgroundColor = colorHex[idx];
+                    bar.className = 'eff-bar';
+                    barWrap.appendChild(bar);
+                });
+                dayDom.appendChild(barWrap);
+
+                dayDom.onclick = ()=>{
+                    selectDay = d;
+                    renderCalendar();
+                    loadDayData();
+                };
+                grid.appendChild(dayDom);
+            }
+        }
+
+        function prevMonth(){
+            currentMonth--;
+            if(currentMonth<0){currentMonth=11;currentYear--;}
+            selectDay=1;renderCalendar();loadDayData();
+        }
+        function nextMonth(){
+            currentMonth++;
+            if(currentMonth>11){currentMonth=0;currentYear++;}
+            selectDay=1;renderCalendar();loadDayData();
+        }
+        function getKey(){
+            return `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(selectDay).padStart(2,'0')}`;
+        }
+        function loadDayData(){
+            const data = JSON.parse(localStorage.getItem('quantDailyLog'))?.[getKey()]||{};
+            [...timeIds,...effIds,...contentIds,...reflectIds].forEach(id=>document.getElementById(id).value=data[id]||'');
+        }
+        function saveDailyData(){
+            let store = JSON.parse(localStorage.getItem('quantDailyLog'))||{};
+            let obj = {};
+            [...timeIds,...effIds,...contentIds,...reflectIds].forEach(id=>obj[id]=document.getElementById(id).value);
+            store[getKey()]=obj;
+            localStorage.setItem('quantDailyLog',JSON.stringify(store));
+            alert('Record saved successfully!');
+            renderCalendar();
+        }
+    </script>
+</body>
+</html>
